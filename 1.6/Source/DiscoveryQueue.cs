@@ -28,6 +28,10 @@ namespace Discoveries
                 Find.WindowStack.Add(new Window_Message(text));
             });
         }
+        public static void ClearQueue()
+        {
+            windowQueue.Clear();
+        }
         public static void TryShowNext()
         {
             if (windowQueue.Count > 0)

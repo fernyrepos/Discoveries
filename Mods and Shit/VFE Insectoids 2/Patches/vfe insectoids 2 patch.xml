@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="InsectJelly"]</xpath>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>Defs/ThingDef[defName="InsectJelly"]</xpath>
+      <value>
+        <li Class="Discoveries.UnlockResearchOnDiscovery"><researchProject>VFEI2_BasicHivetech</researchProject></li>
+      </value>
+    </match>
+  </Operation>
+</Patch>

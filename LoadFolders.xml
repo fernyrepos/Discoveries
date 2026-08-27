@@ -30,5 +30,9 @@
     <li IfModActive="ferny.progressionstorage">Mods and Shit/Progression Storage</li>
     <li IfModActive="ferny.generallymoreresearch">Mods and Shit/Generally More Research</li>
     <li IfModActive="ferny.progressiondrugs">Mods and Shit/Progression Drugs</li>
+    <li IfModActive="OskarPotocki.VFE.Insectoid2">Mods and Shit/VFE Insectoids 2</li>
+    <li IfModActive="ferny.progressionfurniture">Mods and Shit/Progression Furniture</li>
+    <li IfModActive="ferny.progressionproduction">Mods and Shit/Progression Production</li>
+    <li IfModActive="VanillaExpanded.VFEArt">Mods and Shit/VFE Art</li>
   </v1.6>
 </loadFolders>

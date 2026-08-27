@@ -41,6 +41,13 @@ namespace Discoveries
             settings.muteDays = Mathf.RoundToInt(muteDaysFloat);
             listing.Gap();
 
+            var snoozeLabel = DiscoveryTracker.IsSnoozed ? "Disc_CancelSnooze_On".Translate() : "Disc_CancelSnooze_Off".Translate();
+            if (listing.ButtonText(snoozeLabel))
+            {
+                DiscoveryTracker.CancelSnooze();
+            }
+            listing.Gap();
+
             if (listing.ButtonText("Disc_ResetSaveFile".Translate()))
             {
                 if (!settings.saveToClient)

@@ -24,4 +24,15 @@
   <Disc_ResearchUnlockedFuture>This discovery has unlocked access to a future research project.</Disc_ResearchUnlockedFuture>
   <Disc_MuteDays_Off>Mute discoveries for first few days: Off</Disc_MuteDays_Off>
   <Disc_MuteDays_On>Mute discoveries for first few days: {0} days</Disc_MuteDays_On>
+  <Disc_SnoozeTooltip>Snooze discovery popups</Disc_SnoozeTooltip>
+  <Disc_SnoozeHalfDay>Half a day</Disc_SnoozeHalfDay>
+  <Disc_SnoozeOneDay>One day</Disc_SnoozeOneDay>
+  <Disc_SnoozeTwoDays>Two days</Disc_SnoozeTwoDays>
+  <Disc_SnoozeThreeDays>Three days</Disc_SnoozeThreeDays>
+  <Disc_SnoozeFiveDays>Five days</Disc_SnoozeFiveDays>
+  <Disc_SnoozeTenDays>Ten days</Disc_SnoozeTenDays>
+  <Disc_SnoozeQuadrum>A quadrum</Disc_SnoozeQuadrum>
+  <Disc_SnoozeYear>A year</Disc_SnoozeYear>
+  <Disc_CancelSnooze_Off>Cancel current snooze: none active</Disc_CancelSnooze_Off>
+  <Disc_CancelSnooze_On>Cancel current snooze</Disc_CancelSnooze_On>
 </LanguageData>

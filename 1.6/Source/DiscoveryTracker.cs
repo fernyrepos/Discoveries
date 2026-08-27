@@ -14,6 +14,7 @@ namespace Discoveries
         public static HashSet<string> discoveredCustomXenotypes = new HashSet<string>();
         public static HashSet<string> discoveredResearchProjectDefNames = new HashSet<string>();
         public static HashSet<string> discoveredFactionDefNames = new HashSet<string>();
+        public static int snoozeUntilTick = 0;
         private static HashSet<ResearchProjectDef> lockedResearchCache = new HashSet<ResearchProjectDef>();
         static DiscoveryTracker()
         {
@@ -167,11 +168,22 @@ namespace Discoveries
         }
         public static bool IsMuted()
         {
-            if (DiscoveriesMod.settings.muteDays > 0 && Current.ProgramState == ProgramState.Playing)
+            if (Current.ProgramState != ProgramState.Playing) return false;
+            if (IsSnoozed) return true;
+            if (DiscoveriesMod.settings.muteDays > 0)
             {
                 return Find.TickManager.TicksGame < DiscoveriesMod.settings.muteDays * GenDate.TicksPerDay;
             }
             return false;
+        }
+        public static bool IsSnoozed => Current.ProgramState == ProgramState.Playing && Find.TickManager.TicksGame < snoozeUntilTick;
+        public static void Snooze(int ticks)
+        {
+            snoozeUntilTick = Find.TickManager.TicksGame + ticks;
+        }
+        public static void CancelSnooze()
+        {
+            snoozeUntilTick = 0;
         }
         public static bool TryDiscover(Thing thing, bool selectAfter = false)
         {
@@ -316,6 +328,7 @@ namespace Discoveries
             Scribe_Collections.Look(ref discoveredCustomXenotypes, "discoveredCustomXenotypes", LookMode.Value);
             Scribe_Collections.Look(ref discoveredResearchProjectDefNames, "discoveredResearchProjectDefNames", LookMode.Value);
             Scribe_Collections.Look(ref discoveredFactionDefNames, "discoveredFactionDefNames", LookMode.Value);
+            Scribe_Values.Look(ref snoozeUntilTick, "snoozeUntilTick", 0);
             EnsureNotNull();
         }
 

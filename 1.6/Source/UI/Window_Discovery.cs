@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -6,6 +7,7 @@ namespace Discoveries
     [HotSwappable]
     public class Window_Discovery : Window
     {
+        private static readonly Texture2D SnoozeTex = ContentFinder<Texture2D>.Get("Discoveries/Snooze");
         private Def def;
         private Thing thingContext;
         private Pawn pawn;
@@ -86,6 +88,38 @@ namespace Discoveries
             {
                 Close();
             }
+
+            float snoozeButtonSize = 20f;
+            float snoozeMargin = 6f;
+            Rect snoozeRect = new Rect(inRect.width - snoozeButtonSize - snoozeMargin, snoozeMargin, snoozeButtonSize, snoozeButtonSize);
+            if (Widgets.ButtonImage(snoozeRect, SnoozeTex))
+            {
+                DoSnoozeFloatMenu();
+            }
+            TooltipHandler.TipRegion(snoozeRect, "Disc_SnoozeTooltip".Translate());
+        }
+
+        private void DoSnoozeFloatMenu()
+        {
+            List<FloatMenuOption> options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption("Disc_SnoozeHalfDay".Translate(), () => DoSnooze(GenDate.TicksPerDay / 2)),
+                new FloatMenuOption("Disc_SnoozeOneDay".Translate(), () => DoSnooze(GenDate.TicksPerDay)),
+                new FloatMenuOption("Disc_SnoozeTwoDays".Translate(), () => DoSnooze(GenDate.TicksPerDay * 2)),
+                new FloatMenuOption("Disc_SnoozeThreeDays".Translate(), () => DoSnooze(GenDate.TicksPerDay * 3)),
+                new FloatMenuOption("Disc_SnoozeFiveDays".Translate(), () => DoSnooze(GenDate.TicksPerDay * 5)),
+                new FloatMenuOption("Disc_SnoozeTenDays".Translate(), () => DoSnooze(GenDate.TicksPerDay * 10)),
+                new FloatMenuOption("Disc_SnoozeQuadrum".Translate(), () => DoSnooze(GenDate.TicksPerQuadrum)),
+                new FloatMenuOption("Disc_SnoozeYear".Translate(), () => DoSnooze(GenDate.TicksPerYear)),
+            };
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void DoSnooze(int ticks)
+        {
+            DiscoveryTracker.Snooze(ticks);
+            DiscoveryQueue.ClearQueue();
+            Close();
         }
 
         private static Vector2 scrollPosition = Vector2.zero;

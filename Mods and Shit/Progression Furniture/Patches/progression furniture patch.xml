@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="AnimalSleepingBox"]</xpath>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>Defs/ThingDef[defName="AnimalSleepingBox"]</xpath>
+      <value>
+        <li Class="Discoveries.UnlockResearchOnDiscovery"><researchProject>Ferny_AnimalBed</researchProject></li>
+      </value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Medieval Overhaul</li>
+    </mods>
+    <match Class="PatchOperationConditional">
+      <xpath>Defs/ThingDef[defName="DankPyon_BedWicker"]</xpath>
+      <match Class="PatchOperationAddModExtension">
+        <xpath>Defs/ThingDef[defName="DankPyon_BedWicker"]</xpath>
+        <value>
+          <li Class="Discoveries.UnlockResearchOnDiscovery"><researchProject>Ferny_StrawBeds</researchProject></li>
+        </value>
+      </match>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Vanilla Furniture Expanded - Architect</li>
+    </mods>
+    <match Class="PatchOperationConditional">
+      <xpath>Defs/ThingDef[defName="Wall"]</xpath>
+      <match Class="PatchOperationAddModExtension">
+        <xpath>Defs/ThingDef[defName="Wall"]</xpath>
+        <value>
+          <li Class="Discoveries.UnlockResearchOnDiscovery"><researchProject>Ferny_PrettyWalls</researchProject></li>
+        </value>
+      </match>
+    </match>
+  </Operation>
+</Patch>
