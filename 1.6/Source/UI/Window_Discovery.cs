@@ -5,9 +5,11 @@ using Verse;
 namespace Discoveries
 {
     [HotSwappable]
+    [StaticConstructorOnStartup]
     public class Window_Discovery : Window
     {
-        private static readonly Texture2D SnoozeTex = ContentFinder<Texture2D>.Get("Discoveries/Snooze");
+        private static Texture2D snoozeTex;
+        private static Texture2D SnoozeTex => snoozeTex ??= ContentFinder<Texture2D>.Get("Discoveries/Snooze");
         private Def def;
         private Thing thingContext;
         private Pawn pawn;
