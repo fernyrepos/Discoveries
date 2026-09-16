@@ -158,6 +158,10 @@ namespace Discoveries
         public override void Close(bool doCloseSound = true)
         {
             base.Close(doCloseSound);
+            if (DiscoveriesMod.settings.pauseAfterDiscoveryClose && Current.ProgramState == ProgramState.Playing)
+            {
+                Find.TickManager.Pause();
+            }
             DiscoveryTracker.CheckAndQueueUnlocksFor(def);
             DiscoveryQueue.TryShowNext();
         }
