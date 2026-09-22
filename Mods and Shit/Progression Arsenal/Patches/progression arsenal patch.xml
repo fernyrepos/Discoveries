@@ -54,6 +54,10 @@
           <xpath>Defs/ThingDef[defName="MA_ScarSaberTooth"]</xpath>
           <value><li Class="Discoveries.UnlockResearchOnDiscovery"><researchProject>Ferny_ScarodonFangDagger</researchProject></li></value>
         </li>
+        <li Class="PatchOperationAddModExtension">
+          <xpath>Defs/ThingDef[defName="MA_CapryakHorn"]</xpath>
+          <value><li Class="Discoveries.UnlockResearchOnDiscovery"><researchProject>Ferny_CapryakScatterbow</researchProject></li></value>
+        </li>
         </operations>
       </match>
     </match>

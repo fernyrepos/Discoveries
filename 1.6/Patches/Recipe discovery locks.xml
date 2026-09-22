@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/RecipeDef[defName="VCE_Make_Kibble_Moss"]</xpath>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>Defs/RecipeDef[defName="VCE_Make_Kibble_Moss"]</xpath>
+      <value>
+        <li Class="Discoveries.LockRecipeOnDiscovery">
+          <things><li>VCE_RawMoss</li></things>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/RecipeDef[defName="VCE_MakeHumanSurimi"]</xpath>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>Defs/RecipeDef[defName="VCE_MakeHumanSurimi"]</xpath>
+      <value>
+        <li Class="Discoveries.LockRecipeOnDiscovery">
+          <things><li>Meat_Human</li></things>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/RecipeDef[defName="MA_Prepare_EmberheartSlices"]</xpath>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>Defs/RecipeDef[defName="MA_Prepare_EmberheartSlices"]</xpath>
+      <value>
+        <li Class="Discoveries.LockRecipeOnDiscovery">
+          <things><li>MA_Emberheart</li></things>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/RecipeDef[defName="MA_Prepare_HellboarLiverSlices"]</xpath>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>Defs/RecipeDef[defName="MA_Prepare_HellboarLiverSlices"]</xpath>
+      <value>
+        <li Class="Discoveries.LockRecipeOnDiscovery">
+          <things><li>MA_HellboarLiver</li></things>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/RecipeDef[defName="AC_SmashNeuralStacks"]</xpath>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>Defs/RecipeDef[defName="AC_SmashNeuralStacks"]</xpath>
+      <value>
+        <li Class="Discoveries.LockRecipeOnDiscovery">
+          <things>
+            <li>AC_ActiveArchotechStack</li>
+            <li>AC_EmptyArchotechStack</li>
+            <li>AC_EmptyNeuralStack</li>
+            <li>AC_RemoteStack</li>
+            <li>AC_ActiveNeuralStack</li>
+          </things>
+          <requireAll>false</requireAll>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/RecipeDef[defName="VPE_WeaveClothFromMycothread"]</xpath>
+    <match Class="PatchOperationAddModExtension">
+      <xpath>Defs/RecipeDef[defName="VPE_WeaveClothFromMycothread"]</xpath>
+      <value>
+        <li Class="Discoveries.LockRecipeOnDiscovery">
+          <things><li>VPE_Mycothread</li></things>
+        </li>
+      </value>
+    </match>
+  </Operation>
+
+</Patch>

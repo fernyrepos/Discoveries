@@ -350,6 +350,16 @@ namespace Discoveries
             return HasDiscoveryRequirement(research) && !IsResearchDiscovered(research);
         }
 
+        public static bool IsRecipeLockedByDiscovery(RecipeDef recipe)
+        {
+            if (!DiscoveriesMod.settings.discoveryEnabled)
+            {
+                return false;
+            }
+            var extension = recipe.GetModExtension<LockRecipeOnDiscovery>();
+            return extension != null && !extension.IsSatisfied();
+        }
+
         public static void Reset()
         {
             EnsureNotNull();
