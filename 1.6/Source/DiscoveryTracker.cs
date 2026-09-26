@@ -197,16 +197,18 @@ namespace Discoveries
                 {
                     targetDef = p.genes.Xenotype;
                 }
+                var lockedRecipesBefore = SnapshotLockedRecipes();
                 MarkDiscovered(discoveryThing);
-                var showPopup = !DiscoveriesMod.settings.displayOnlyUnlocks || HasUndiscoveredResearchUnlock(targetDef);
+                RecordUnlockedRecipes(targetDef, lockedRecipesBefore);
+                var showPopup = !DiscoveriesMod.settings.displayOnlyUnlocks || HasUndiscoveredResearchUnlock(targetDef) || HasPendingRecipeUnlocks(targetDef);
                 if (showPopup && !IsMuted())
                 {
                     DiscoveryQueue.EnqueueDiscovery(targetDef, discoveryThing);
                     anyDiscovery = true;
                 }
-                else
+                else if (CheckAndQueueUnlocksFor(targetDef, IsMuted()))
                 {
-                    CheckAndQueueUnlocksFor(targetDef, IsMuted());
+                    anyDiscovery = true;
                 }
             }
             if (discoveryThing.Faction != null && discoveryThing.Faction.def != null)
@@ -216,17 +218,19 @@ namespace Discoveries
                 {
                     if (!discoveryThing.Faction.IsPlayer && !factionDef.HasModExtension<ExcludeFromDiscoveries>())
                     {
+                        var lockedRecipesBefore = SnapshotLockedRecipes();
                         MarkDiscovered(factionDef);
+                        RecordUnlockedRecipes(factionDef, lockedRecipesBefore);
                         var isUntextured = factionDef.factionIconPath.NullOrEmpty();
-                        var showPopup = !isUntextured && (!DiscoveriesMod.settings.displayOnlyUnlocks || HasUndiscoveredResearchUnlock(factionDef));
+                        var showPopup = !isUntextured && (!DiscoveriesMod.settings.displayOnlyUnlocks || HasUndiscoveredResearchUnlock(factionDef) || HasPendingRecipeUnlocks(factionDef));
                         if (showPopup && !IsMuted())
                         {
                             DiscoveryQueue.EnqueueDiscovery(factionDef, discoveryThing);
                             anyDiscovery = true;
                         }
-                        else
+                        else if (CheckAndQueueUnlocksFor(factionDef, IsMuted()))
                         {
-                            CheckAndQueueUnlocksFor(factionDef, IsMuted());
+                            anyDiscovery = true;
                         }
                     }
                 }
@@ -257,8 +261,9 @@ namespace Discoveries
                 }
             }
         }
-        public static void CheckAndQueueUnlocksFor(Def discoveredDef, bool silent = false)
+        public static bool CheckAndQueueUnlocksFor(Def discoveredDef, bool silent = false)
         {
+            var unlocks = new List<DiscoveryUnlock>();
             foreach (var extension in discoveredDef.modExtensions?.OfType<UnlockResearchOnDiscovery>() ?? Enumerable.Empty<UnlockResearchOnDiscovery>())
             {
                 foreach (var project in extension.GetProjects())
@@ -266,14 +271,83 @@ namespace Discoveries
                     if (!IsResearchDiscovered(project))
                     {
                         MarkResearchDiscovered(project);
-                        if (!silent && !IsMuted())
-                        {
-                            string msg = ShouldObscureResearch(project) ? "Disc_ResearchUnlockedFuture".Translate() : "Disc_ResearchUnlocked".Translate(project.LabelCap);
-                            DiscoveryQueue.EnqueueMessage(msg);
-                        }
+                        unlocks.Add(new DiscoveryUnlock(project, ShouldObscureResearch(project)));
                     }
                 }
             }
+            if (pendingRecipeUnlocks.TryGetValue(discoveredDef, out var recipes))
+            {
+                pendingRecipeUnlocks.Remove(discoveredDef);
+                foreach (var recipe in recipes)
+                {
+                    unlocks.Add(new DiscoveryUnlock(recipe, ShouldObscureRecipe(recipe)));
+                }
+            }
+            if (unlocks.Count == 0 || silent || IsMuted())
+            {
+                return false;
+            }
+            DiscoveryQueue.EnqueueUnlocks(unlocks);
+            return true;
+        }
+
+        private static Dictionary<Def, List<RecipeDef>> pendingRecipeUnlocks = new Dictionary<Def, List<RecipeDef>>();
+
+        public static bool HasPendingRecipeUnlocks(Def def)
+        {
+            return pendingRecipeUnlocks.ContainsKey(def);
+        }
+
+        private static HashSet<RecipeDef> SnapshotLockedRecipes()
+        {
+            var locked = new HashSet<RecipeDef>();
+            foreach (var recipe in DefDatabase<RecipeDef>.AllDefs)
+            {
+                if (IsRecipeLockedByDiscovery(recipe))
+                {
+                    locked.Add(recipe);
+                }
+            }
+            return locked;
+        }
+
+        private static void RecordUnlockedRecipes(Def discoveredDef, HashSet<RecipeDef> lockedBefore)
+        {
+            var unlocked = lockedBefore
+                .Where(recipe => !recipe.label.NullOrEmpty() && !IsRecipeLockedByDiscovery(recipe) && recipe.AllRecipeUsers.Any())
+                .OrderBy(recipe => recipe.label)
+                .ToList();
+            if (unlocked.Count > 0)
+            {
+                pendingRecipeUnlocks[discoveredDef] = unlocked;
+            }
+            if (lockedBefore.Any(recipe => !IsRecipeLockedByDiscovery(recipe)))
+            {
+                NiceBillTabCompat.InvalidateRecipeLists();
+            }
+        }
+
+        public static bool ShouldObscureRecipe(RecipeDef recipe)
+        {
+            if (!IsRecipeUserDiscovered(recipe))
+            {
+                return true;
+            }
+            if (recipe.researchPrerequisite != null && !recipe.researchPrerequisite.IsFinished && ShouldObscureResearch(recipe.researchPrerequisite))
+            {
+                return true;
+            }
+            if (recipe.researchPrerequisites != null)
+            {
+                foreach (var prerequisite in recipe.researchPrerequisites)
+                {
+                    if (!prerequisite.IsFinished && ShouldObscureResearch(prerequisite))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
         public static bool ShouldExcludeThing(Thing thing)
         {
@@ -328,8 +402,12 @@ namespace Discoveries
             Scribe_Collections.Look(ref discoveredCustomXenotypes, "discoveredCustomXenotypes", LookMode.Value);
             Scribe_Collections.Look(ref discoveredResearchProjectDefNames, "discoveredResearchProjectDefNames", LookMode.Value);
             Scribe_Collections.Look(ref discoveredFactionDefNames, "discoveredFactionDefNames", LookMode.Value);
-            Scribe_Values.Look(ref snoozeUntilTick, "snoozeUntilTick", 0);
             EnsureNotNull();
+        }
+
+        public static void ExposeSnooze()
+        {
+            Scribe_Values.Look(ref snoozeUntilTick, "snoozeUntilTick", 0);
         }
 
         private static void EnsureNotNull()
@@ -350,19 +428,139 @@ namespace Discoveries
             return HasDiscoveryRequirement(research) && !IsResearchDiscovered(research);
         }
 
+        private static Dictionary<RecipeDef, List<ThingDef[]>> recipeIngredientSlots = new Dictionary<RecipeDef, List<ThingDef[]>>();
+
         public static bool IsRecipeLockedByDiscovery(RecipeDef recipe)
         {
-            if (!DiscoveriesMod.settings.discoveryEnabled)
+            var settings = DiscoveriesMod.settings;
+            if (!settings.discoveryEnabled)
             {
                 return false;
             }
             var extension = recipe.GetModExtension<LockRecipeOnDiscovery>();
-            return extension != null && !extension.IsSatisfied();
+            if (extension != null && !extension.IsSatisfied())
+            {
+                return true;
+            }
+            return settings.hideRecipesWithUndiscoveredIngredients
+                && settings.enableDiscoveryForThings
+                && Current.ProgramState == ProgramState.Playing
+                && HasUndiscoveredIngredients(recipe);
+        }
+
+        private static bool HasUndiscoveredIngredients(RecipeDef recipe)
+        {
+            foreach (var slot in GetIngredientSlots(recipe))
+            {
+                if (slot.Length == 0) continue;
+                var anyDiscovered = false;
+                foreach (var def in slot)
+                {
+                    if (IsIngredientDiscovered(def))
+                    {
+                        anyDiscovered = true;
+                        break;
+                    }
+                }
+                if (!anyDiscovered) return true;
+            }
+            return false;
+        }
+
+        private static bool IsIngredientDiscovered(ThingDef def)
+        {
+            if (def.IsCorpse)
+            {
+                return IsCorpseSourceDiscovered(def);
+            }
+            return def.HasModExtension<ExcludeFromDiscoveries>() || discoveredThingDefNames.Contains(def.defName);
+        }
+
+        private static Dictionary<ThingDef, List<ThingDef>> corpseSources;
+
+        private static bool IsCorpseSourceDiscovered(ThingDef corpseDef)
+        {
+            if (!DiscoveriesMod.settings.enableDiscoveryForPawns)
+            {
+                return true;
+            }
+            if (corpseSources == null)
+            {
+                corpseSources = new Dictionary<ThingDef, List<ThingDef>>();
+                foreach (var thingDef in DefDatabase<ThingDef>.AllDefs)
+                {
+                    var corpse = thingDef.race?.corpseDef;
+                    if (corpse == null) continue;
+                    if (!corpseSources.TryGetValue(corpse, out var races))
+                    {
+                        races = new List<ThingDef>();
+                        corpseSources[corpse] = races;
+                    }
+                    races.Add(thingDef);
+                }
+            }
+            if (!corpseSources.TryGetValue(corpseDef, out var sources) || sources.Count == 0)
+            {
+                return true;
+            }
+            foreach (var race in sources)
+            {
+                if (race.race.Humanlike || race.HasModExtension<ExcludeFromDiscoveries>() || discoveredThingDefNames.Contains(race.defName))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsRecipeUserDiscovered(RecipeDef recipe)
+        {
+            var settings = DiscoveriesMod.settings;
+            if (!settings.discoveryEnabled || !settings.enableDiscoveryForThings)
+            {
+                return true;
+            }
+            var anyUser = false;
+            foreach (var user in recipe.AllRecipeUsers)
+            {
+                anyUser = true;
+                if (user.race != null || user.HasModExtension<ExcludeFromDiscoveries>() || discoveredThingDefNames.Contains(user.defName))
+                {
+                    return true;
+                }
+            }
+            return !anyUser;
+        }
+
+        private static List<ThingDef[]> GetIngredientSlots(RecipeDef recipe)
+        {
+            if (recipeIngredientSlots.TryGetValue(recipe, out var slots))
+            {
+                return slots;
+            }
+            slots = new List<ThingDef[]>();
+            var fixedFilter = recipe.fixedIngredientFilter;
+            foreach (var ingredient in recipe.ingredients)
+            {
+                var allowed = ingredient.filter.AllowedThingDefs.ToArray();
+                if (fixedFilter != null)
+                {
+                    var narrowed = allowed.Where(def => fixedFilter.Allows(def)).ToArray();
+                    if (narrowed.Length > 0)
+                    {
+                        allowed = narrowed;
+                    }
+                }
+                slots.Add(allowed);
+            }
+            recipeIngredientSlots[recipe] = slots;
+            return slots;
         }
 
         public static void Reset()
         {
             EnsureNotNull();
+            pendingRecipeUnlocks.Clear();
             discoveredThingDefNames.Clear();
             discoveredXenotypeDefNames.Clear();
             discoveredCustomXenotypes.Clear();

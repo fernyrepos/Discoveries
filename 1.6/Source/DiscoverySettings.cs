@@ -15,6 +15,7 @@ namespace Discoveries
         public bool saveToClient = false;
         public bool disableResearchUnlockSystem = false;
         public bool pauseAfterDiscoveryClose = false;
+        public bool hideRecipesWithUndiscoveredIngredients = true;
         public int muteDays = 0;
         public override void ExposeData()
         {
@@ -31,6 +32,7 @@ namespace Discoveries
             Scribe_Values.Look(ref saveToClient, "saveToClient", false);
             Scribe_Values.Look(ref disableResearchUnlockSystem, "disableResearchUnlockSystem", false);
             Scribe_Values.Look(ref pauseAfterDiscoveryClose, "pauseAfterDiscoveryClose", false);
+            Scribe_Values.Look(ref hideRecipesWithUndiscoveredIngredients, "hideRecipesWithUndiscoveredIngredients", true);
             Scribe_Values.Look(ref muteDays, "muteDays", 0);
             if (saveToClient)
             {

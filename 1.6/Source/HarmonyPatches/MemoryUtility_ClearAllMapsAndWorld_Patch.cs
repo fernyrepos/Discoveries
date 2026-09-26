@@ -7,6 +7,7 @@ namespace Discoveries
     {
         public static void Prefix()
         {
+            DiscoveryTracker.CancelSnooze();
             if (!DiscoveriesMod.settings.saveToClient)
             {
                 DiscoveryTracker.Reset();

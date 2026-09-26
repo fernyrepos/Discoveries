@@ -7,6 +7,7 @@ namespace Discoveries
     public static class DiscoveryQueue
     {
         private static Queue<Action> windowQueue = new Queue<Action>();
+        private static Queue<Action> unlockQueue = new Queue<Action>();
         private static Thing thingToReselect;
         public static void StartDiscoverySequence(Thing thing)
         {
@@ -20,21 +21,27 @@ namespace Discoveries
                 Find.WindowStack.Add(new Window_Discovery(def, context));
             });
         }
-        public static void EnqueueMessage(string text)
+        public static void EnqueueUnlocks(List<DiscoveryUnlock> unlocks)
         {
-            windowQueue.Enqueue(() =>
+            unlockQueue.Enqueue(() =>
             {
                 DefsOf.Disc_ResearchUnlock.PlayOneShotOnCamera();
-                Find.WindowStack.Add(new Window_Message(text));
+                Find.WindowStack.Add(new Window_Unlocks(unlocks));
             });
         }
         public static void ClearQueue()
         {
             windowQueue.Clear();
+            unlockQueue.Clear();
         }
         public static void TryShowNext()
         {
-            if (windowQueue.Count > 0)
+            if (unlockQueue.Count > 0)
+            {
+                var action = unlockQueue.Dequeue();
+                action();
+            }
+            else if (windowQueue.Count > 0)
             {
                 var action = windowQueue.Dequeue();
                 action();

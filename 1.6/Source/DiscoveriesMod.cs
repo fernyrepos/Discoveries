@@ -17,6 +17,7 @@ namespace Discoveries
         {
             base.WriteSettings();
             DiscoveryTracker.BuildDiscoveryCache();
+            NiceBillTabCompat.InvalidateRecipeLists();
         }
 
         public override void DoSettingsWindowContents(Rect inRect)
@@ -34,6 +35,7 @@ namespace Discoveries
             listing.CheckboxLabeled("Disc_DisplayOnlyUnlocks".Translate(), ref settings.displayOnlyUnlocks);
             listing.CheckboxLabeled("Disc_DisableResearchUnlockSystem".Translate(), ref settings.disableResearchUnlockSystem);
             listing.CheckboxLabeled("Disc_PauseAfterDiscoveryClose".Translate(), ref settings.pauseAfterDiscoveryClose);
+            listing.CheckboxLabeled("Disc_HideRecipesWithUndiscoveredIngredients".Translate(), ref settings.hideRecipesWithUndiscoveredIngredients, "Disc_HideRecipesWithUndiscoveredIngredientsTip".Translate());
             listing.CheckboxLabeled("Disc_SaveToClient".Translate(), ref settings.saveToClient);
             listing.Gap();
             var muteLabel = settings.muteDays == 0 ? "Disc_MuteDays_Off".Translate() : "Disc_MuteDays_On".Translate(settings.muteDays);

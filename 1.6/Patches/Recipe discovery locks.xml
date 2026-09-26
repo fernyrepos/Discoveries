@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Patch>
 
+  <!--
   <Operation Class="PatchOperationConditional">
     <xpath>Defs/RecipeDef[defName="VCE_Make_Kibble_Moss"]</xpath>
     <match Class="PatchOperationAddModExtension">
@@ -48,6 +49,7 @@
       </value>
     </match>
   </Operation>
+  -->
 
   <Operation Class="PatchOperationConditional">
     <xpath>Defs/RecipeDef[defName="AC_SmashNeuralStacks"]</xpath>
@@ -68,6 +70,7 @@
     </match>
   </Operation>
 
+  <!--
   <Operation Class="PatchOperationConditional">
     <xpath>Defs/RecipeDef[defName="VPE_WeaveClothFromMycothread"]</xpath>
     <match Class="PatchOperationAddModExtension">
@@ -79,5 +82,6 @@
       </value>
     </match>
   </Operation>
+  -->
 
 </Patch>

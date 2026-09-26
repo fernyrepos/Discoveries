@@ -7,6 +7,7 @@ namespace Discoveries
     {
         public static void Postfix()
         {
+            DiscoveryTracker.ExposeSnooze();
             if (!DiscoveriesMod.settings.saveToClient)
             {
                 DiscoveryTracker.ExposeData();
