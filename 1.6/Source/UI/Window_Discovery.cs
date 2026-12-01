@@ -20,7 +20,7 @@ namespace Discoveries
             this.def = def;
             this.thingContext = thingContext;
             this.pawn = thingContext as Pawn;
-            isHumanlike = pawn != null && pawn.RaceProps.Humanlike && pawn.genes != null;
+            isHumanlike = ModsConfig.BiotechActive && pawn != null && pawn.RaceProps.Humanlike && pawn.genes != null;
             if (def is FactionDef) defType = DefType.Faction;
             else if (def is XenotypeDef) defType = DefType.Xenotype;
             else defType = DefType.Thing;
