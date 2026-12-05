@@ -98,11 +98,13 @@ namespace Discoveries
             else
             {
                 discoveredThingDefNames.Add(thing.def.defName);
+                ClientPersistence.MarkDirty();
             }
         }
         public static void MarkDiscovered(FactionDef factionDef)
         {
             discoveredFactionDefNames.Add(factionDef.defName);
+            ClientPersistence.MarkDirty();
         }
         private static void MarkXenotypeDiscovered(Pawn pawn)
         {
@@ -110,10 +112,12 @@ namespace Discoveries
             if (pawn.genes.Xenotype != null)
             {
                 discoveredXenotypeDefNames.Add(pawn.genes.Xenotype.defName);
+                ClientPersistence.MarkDirty();
             }
             else if (!pawn.genes.xenotypeName.NullOrEmpty())
             {
                 discoveredCustomXenotypes.Add(pawn.genes.xenotypeName);
+                ClientPersistence.MarkDirty();
             }
         }
         public static void MarkStartingThingsDiscovered(List<Thing> startingThings)
@@ -146,6 +150,7 @@ namespace Discoveries
         public static void MarkResearchDiscovered(ResearchProjectDef research)
         {
             discoveredResearchProjectDefNames.Add(research.defName);
+            ClientPersistence.MarkDirty();
         }
 
         public static bool HasDiscoveryRequirement(ResearchProjectDef research)
@@ -387,6 +392,38 @@ namespace Discoveries
             }
             return false;
         }
+        public static void DiscoverHarvestedThing(Thing harvested)
+        {
+            if (harvested != null && TryDiscover(harvested))
+            {
+                DiscoveryQueue.TryShowNext();
+            }
+        }
+        public static void DiscoverCraftedProduct(Thing product)
+        {
+            var discoveryThing = product is MinifiedThing minified ? minified.InnerThing : product;
+            if (discoveryThing != null && TryDiscover(discoveryThing))
+            {
+                DiscoveryQueue.TryShowNext();
+            }
+        }
+        public static void DiscoverBoughtItems(Tradeable tradeable)
+        {
+            if (tradeable.ActionToDo != TradeAction.PlayerBuys) return;
+            var anyDiscovery = false;
+            foreach (var thing in tradeable.thingsTrader)
+            {
+                var discoveryThing = thing is MinifiedThing minified ? minified.InnerThing : thing;
+                if (discoveryThing != null && TryDiscover(discoveryThing))
+                {
+                    anyDiscovery = true;
+                }
+            }
+            if (anyDiscovery)
+            {
+                DiscoveryQueue.TryShowNext();
+            }
+        }
         public static Thing GetDiscoveryThing(Thing thing)
         {
             if (thing is Corpse corpse && corpse.InnerPawn != null)
@@ -437,6 +474,10 @@ namespace Discoveries
             {
                 return false;
             }
+            if (HasResearchPrerequisite(recipe))
+            {
+                return false;
+            }
             var extension = recipe.GetModExtension<LockRecipeOnDiscovery>();
             if (extension != null && !extension.IsSatisfied())
             {
@@ -446,6 +487,19 @@ namespace Discoveries
                 && settings.enableDiscoveryForThings
                 && Current.ProgramState == ProgramState.Playing
                 && HasUndiscoveredIngredients(recipe);
+        }
+
+        private static bool HasResearchPrerequisite(RecipeDef recipe)
+        {
+            if (recipe.researchPrerequisite != null)
+            {
+                return true;
+            }
+            if (recipe.researchPrerequisites != null && recipe.researchPrerequisites.Any())
+            {
+                return true;
+            }
+            return false;
         }
 
         private static bool HasUndiscoveredIngredients(RecipeDef recipe)
@@ -566,6 +620,7 @@ namespace Discoveries
             discoveredCustomXenotypes.Clear();
             discoveredResearchProjectDefNames.Clear();
             discoveredFactionDefNames.Clear();
+            ClientPersistence.MarkDirty();
         }
     }
 }

@@ -45,6 +45,7 @@ namespace Discoveries
         {
             string researchKind = "Disc_UnlockKind_Research".Translate();
             string recipeKind = "Disc_UnlockKind_Recipe".Translate();
+            string surgeryKind = "Disc_UnlockKind_Surgery".Translate();
             foreach (var unlock in unlocks.Where(u => !u.obscured && u.def is ResearchProjectDef))
             {
                 rows.Add(new Row { label = unlock.def.LabelCap, kind = researchKind, tooltip = unlock.def.description });
@@ -57,7 +58,7 @@ namespace Discoveries
             foreach (var unlock in unlocks.Where(u => !u.obscured && u.def is RecipeDef))
             {
                 var recipe = (RecipeDef)unlock.def;
-                rows.Add(new Row { label = recipe.LabelCap, kind = recipeKind, tooltip = recipe.description, icon = recipe.UIIconThing });
+                rows.Add(new Row { label = recipe.LabelCap, kind = recipe.IsSurgery ? surgeryKind : recipeKind, tooltip = recipe.description, icon = recipe.UIIconThing });
             }
             int obscuredRecipes = unlocks.Count(u => u.obscured && u.def is RecipeDef);
             if (obscuredRecipes > 0)

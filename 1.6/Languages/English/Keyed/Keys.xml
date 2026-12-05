@@ -30,6 +30,7 @@
   <Disc_UnlocksTitle>This discovery unlocked:</Disc_UnlocksTitle>
   <Disc_UnlockKind_Research>Research</Disc_UnlockKind_Research>
   <Disc_UnlockKind_Recipe>Recipe</Disc_UnlockKind_Recipe>
+  <Disc_UnlockKind_Surgery>Surgery</Disc_UnlockKind_Surgery>
   <Disc_ObscuredResearch>Future research projects ({0})</Disc_ObscuredResearch>
   <Disc_ObscuredRecipes>Future recipes ({0})</Disc_ObscuredRecipes>
   <Disc_SnoozeTooltip>Snooze discovery popups</Disc_SnoozeTooltip>

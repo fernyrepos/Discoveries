@@ -8,6 +8,7 @@ namespace Discoveries
         public static void Prefix()
         {
             DiscoveryTracker.CancelSnooze();
+            ClientPersistence.Flush();
             if (!DiscoveriesMod.settings.saveToClient)
             {
                 DiscoveryTracker.Reset();
