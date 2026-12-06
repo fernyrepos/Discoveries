@@ -9,7 +9,7 @@ namespace Discoveries
         public DiscoveriesMod(ModContentPack content) : base(content)
         {
             settings = GetSettings<DiscoverySettings>();
-            new Harmony("ferny.Discoveries").PatchAll();
+            new Harmony("ferny.Discoveries").PatchAll(System.Reflection.Assembly.GetExecutingAssembly());
         }
         public override string SettingsCategory() => Content.Name;
 
